@@ -24,6 +24,30 @@
           "value": "此等价将第一个模式归入第二个模式的 Wilf 类，两个避免类都由幂 Catalan 数计数。"
         }
       },
+      "review": {
+        "boundary_cases": "For lengths below four, every permutation avoids each pattern because four distinct positions are required. At zero there is one empty permutation.",
+        "correspondence": {
+          "conclusion": "The finite avoidance counts are equal for every length, exactly as specified by the definition of Wilf equivalence on printed page twenty.",
+          "correspondence": "Shifting the one-based positions and values to zero-based finite indices preserves relative order and adjacency. The two Lean subtypes select precisely the avoiding permutations.",
+          "definitions": "Section One defines occurrence by rank agreement and adjacency. The Lean predicates use strict order on the four selected values and a successor equality at the unique undashed gap in each pattern.",
+          "hypotheses": "The length is any nonnegative integer, the ambient objects are permutations of that length, and occurrences use four strictly increasing positions.",
+          "reviewer": "site-review-s2CbJjXLWSi1CndSyLVqP-uSsvgs_cfXK_IFeyL5Zhk",
+          "scope": "The target is the first item of the conjecture and concerns total avoidance counts. The conjecture's second item and later joint distributions pose separate mathematical obligations.",
+          "source_statement": "Baxter and Shattuck's Conjecture Twenty-Two, part one, on printed page forty-three asserts Wilf equivalence of the two displayed vincular patterns."
+        },
+        "dependencies": "The proposition uses Mathlib's finite indices, equivalences and natural cardinality with the two frozen occurrence definitions. The written derivation identifies the two counts with the number of Callan trees of that size.",
+        "domains": "Natural lengths include zero. Permutations act on finite indices, and the occurrences use four witnesses in the same finite index type.",
+        "evidence": {
+          "audit_sha256": "f7a61f52b1f1bddbb2f52472759ba332ff7ade7e12d822df981ecfa8f1f7f214",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7d598048d9f1f823d6987ccdb845b93b67d6f71a21eb0bddb0c43f71fda26af3"
+        },
+        "nonvacuity": "The avoidance classes contain the decreasing permutation at every length. At length four each of the two rank words witnesses its own occurrence.",
+        "preparer": "site-publication-2949d0c2f7cc2f1cd39bcf66df74828a0aeaf3ce",
+        "reviewer": "site-review-s2CbJjXLWSi1CndSyLVqP-uSsvgs_cfXK_IFeyL5Zhk",
+        "source_sha256": "adfb1568b0fb2c87d451a1e82eb2ba689d8a9fa9fddab150141d5fa9ed1ec689",
+        "target_digest": "633d56ae203c9a1e3e1d2dd8b3aa173ff913a7967818a47d3f84bf634ff1a04d"
+      },
       "source": {
         "authors": [
           "Andrew M. Baxter",
@@ -35,7 +59,7 @@
         "revision": "2949d0c2f7cc2f1cd39bcf66df74828a0aeaf3ce",
         "sha256": "adfb1568b0fb2c87d451a1e82eb2ba689d8a9fa9fddab150141d5fa9ed1ec689"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "633d56ae203c9a1e3e1d2dd8b3aa173ff913a7967818a47d3f84bf634ff1a04d"
     }
   }
