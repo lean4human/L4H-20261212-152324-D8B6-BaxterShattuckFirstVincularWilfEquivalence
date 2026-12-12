@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At length zero there is exactly one self-equivalence of the empty index type. Neither occurrence has any witnesses, so both subtypes contain it.",
+      "clause": "permutation-domain",
+      "conclusion": "Shifting position labels and value labels by one identifies the Lean permutation type with the paper's symmetric group.",
+      "definitions": "Adding one gives the increasing bijection between zero-based finite indices and the source positions. Conjugating by this bijection identifies the two permutation types and preserves value order.",
+      "dependencies": "The representation uses finite indices and equivalences from Mathlib. The shift preserves order and differences of positions.",
+      "hypotheses": "Lengths are nonnegative. Fin n bounds both the domain and values of every permutation at the fixed length.",
+      "nonvacuity": "At each length the ambient symmetric group contains the identity. At zero it contains exactly the empty permutation.",
+      "quantifiers": "The outer binder ranges over every natural length, and each subtype ranges over permutations of that length.",
+      "scope_and_credit": "The permutation convention comes from Baxter and Shattuck, Section One, printed pages nineteen and twenty.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Four distinct positions cannot be chosen at lengths below four. No condition beyond strict increase is imposed at a dashed gap.",
+      "clause": "first-pattern",
+      "conclusion": "The third value is smallest, followed in order by the first, second and fourth. The adjacency equality and strict inequalities witness exactly the first pattern.",
+      "definitions": "The first and second positions are consecutive. The third position supplies the least selected value and the fourth supplies the greatest.",
+      "dependencies": "The position successor uses natural values of finite indices, so shifting from the paper's indexing keeps the adjacency condition.",
+      "hypotheses": "The second index value is the natural successor of the first. The other gaps only require strict increase, so they also allow a distance of one.",
+      "nonvacuity": "At length four the permutation with rank word two, three, one, four witnesses containment at its full set of positions.",
+      "quantifiers": "Containment means there exist four positions in the given permutation. Each witness is a member of Fin n.",
+      "scope_and_credit": "This is the first of the two patterns in Baxter and Shattuck's Conjecture Twenty-Two, part one.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Lengths zero through three admit no occurrence. Entries separated by dashes can be consecutive or farther apart.",
+      "clause": "second-pattern",
+      "conclusion": "The values increase in positional order and the middle positions are consecutive. These conditions give exactly an occurrence of the second pattern.",
+      "definitions": "The second and third chosen positions are consecutive and the four selected values increase in positional order.",
+      "dependencies": "The definitions use finite positions and their natural values. The first and fourth positions lie within the same permutation.",
+      "hypotheses": "The third index value is the natural successor of the second. The gaps before and after this pair carry only strict order and allow adjacent indices.",
+      "nonvacuity": "The length-four increasing permutation witnesses containment, while the decreasing permutation avoids it.",
+      "quantifiers": "Containment again requires a witness consisting of four finite positions in one permutation of the fixed length.",
+      "scope_and_credit": "This is the second pattern in part one of the original conjecture and the pattern counted earlier by David Callan.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At each length below four an occurrence is impossible. Each count is the factorial of the length, with one permutation at length zero.",
+      "clause": "avoidance",
+      "conclusion": "The first count uses the negation of the first containment predicate and the second count uses the negation of the second predicate.",
+      "definitions": "Negating containment implements avoidance. The size of each subtype is the number of permutations with the corresponding avoidance property.",
+      "dependencies": "Each subtype is finite because the ambient permutation type is finite, so its natural cardinality is an ordinary finite count.",
+      "hypotheses": "Dashed gaps impose no consecutiveness condition. There are no additional restrictions on the ambient permutations.",
+      "nonvacuity": "At any length the decreasing permutation avoids both because both patterns require an increasing pair of selected values.",
+      "quantifiers": "Each subtype ranges over a permutation and demands the absence of any witness of the relevant occurrence.",
+      "scope_and_credit": "The avoidance predicate follows Section One, printed page twenty, and it is the predicate used in the original equivalence.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The universal binder includes the empty case. For positive lengths the same unqualified count equality is required.",
+      "clause": "wilf-equivalence",
+      "conclusion": "The Lean proposition asserts the equality of the counts directly, in the same order as the two patterns in part one.",
+      "definitions": "Wilf equivalence is equality of the sizes of the two avoidance classes at each common length.",
+      "dependencies": "The frozen proposition uses the two local containment definitions and Mathlib cardinalities. It has no theorem input.",
+      "hypotheses": "Only the two stated vincular patterns enter this equality. No extra divisibility, positivity or statistic conditions are assumed.",
+      "nonvacuity": "At length four the first rank word is excluded by the first filter and included by the second. The target equates the sizes of the two classes.",
+      "quantifiers": "The equality is required separately for every natural length. This is the source quantifier over all nonnegative integers.",
+      "scope_and_credit": "The equality is the full first item of Baxter and Shattuck’s conjecture. Beaton and Britt give the first-side bijection and cite David Callan for the second-side count.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7d598048d9f1f823d6987ccdb845b93b67d6f71a21eb0bddb0c43f71fda26af3",
+  "repository": "lean4human/L4H-20261212-152324-D8B6-BaxterShattuckFirstVincularWilfEquivalence",
+  "reviewer_operation": "site-review-s2CbJjXLWSi1CndSyLVqP-uSsvgs_cfXK_IFeyL5Zhk",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Section One of Baxter and Shattuck’s journal paper defines occurrence by order-isomorphism at increasing positions and adjacency at the undashed gaps. It defines avoidance by absence of an occurrence and requires equality of the counts at each nonnegative length for Wilf equivalence. Section Six names the two patterns in the first item of Conjecture Twenty-Two. The anchored clauses cover the domain including zero, both adjacency and value orders, the two avoidance filters, and the universal count equality. The second item and later statistical refinements are independent of this formulation.",
+  "source_digest": "adfb1568b0fb2c87d451a1e82eb2ba689d8a9fa9fddab150141d5fa9ed1ec689",
+  "target_id": "proposition"
+}

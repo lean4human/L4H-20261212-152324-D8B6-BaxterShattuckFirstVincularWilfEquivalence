@@ -1,0 +1,100 @@
+{
+  "clauses": [
+    {
+      "excerpt": "$S_n$ is the set of permutations of $\\{1,\\ldots,n\\}$, with the empty permutation for $n=0$. Let $\\pi\\in S_n$. An occurrence uses positions $1\\le i_1<i_2<i_3<i_4\\le n$.",
+      "id": "permutation-domain",
+      "lean_fragment": "∀ n : ℕ,\n    Nat.card {π : Equiv.Perm (Fin n) // ¬ ContainsVincularTwoThreeOneFour π} =\n      Nat.card {π : Equiv.Perm (Fin n) // ¬ ContainsVincularOneTwoThreeFour π}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $23\\text{-}1\\text{-}4$, the positions and values must satisfy\n\n$$i_2=i_1+1,\\qquad \\pi_{i_3}<\\pi_{i_1}<\\pi_{i_2}<\\pi_{i_4}.$$",
+      "id": "first-pattern",
+      "lean_fragment": "∃ i₁ i₂ i₃ i₄ : Fin n,\n    i₂.val = i₁.val + 1 ∧ i₂ < i₃ ∧ i₃ < i₄ ∧\n      π i₃ < π i₁ ∧ π i₁ < π i₂ ∧ π i₂ < π i₄",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $1\\text{-}23\\text{-}4$, they must satisfy\n\n$$i_3=i_2+1,\\qquad \\pi_{i_1}<\\pi_{i_2}<\\pi_{i_3}<\\pi_{i_4}.$$",
+      "id": "second-pattern",
+      "lean_fragment": "∃ i₁ i₂ i₃ i₄ : Fin n,\n    i₁ < i₂ ∧ i₃.val = i₂.val + 1 ∧ i₃ < i₄ ∧\n      π i₁ < π i₂ ∧ π i₂ < π i₃ ∧ π i₃ < π i₄",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A permutation avoids a pattern if it has no occurrence. Positions separated by a dash may be adjacent or farther apart.",
+      "id": "avoidance",
+      "lean_fragment": "Nat.card {π : Equiv.Perm (Fin n) // ¬ ContainsVincularTwoThreeOneFour π} =\n      Nat.card {π : Equiv.Perm (Fin n) // ¬ ContainsVincularOneTwoThreeFour π}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a vincular pattern $P$, let $A_n(P)$ be the number of permutations in $S_n$ avoiding $P$. Prove that $23\\text{-}1\\text{-}4$ and $1\\text{-}23\\text{-}4$ are Wilf-equivalent, that is,\n\n$$\\forall n\\in\\mathbb{Z}_{\\ge 0},\\qquad A_n(23\\text{-}1\\text{-}4)=A_n(1\\text{-}23\\text{-}4).$$",
+      "id": "wilf-equivalence",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ,\n    Nat.card {π : Equiv.Perm (Fin n) // ¬ ContainsVincularTwoThreeOneFour π} =\n      Nat.card {π : Equiv.Perm (Fin n) // ¬ ContainsVincularOneTwoThreeFour π}",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2949d0c2f7cc2f1cd39bcf66df74828a0aeaf3ce",
+  "reading": {
+    "en": {
+      "contribution": "The frozen Lean proposition expresses each pattern through positional adjacency and strict relative value order. It compares the two finite counts of avoiding permutations at every nonnegative length, including the length of the empty permutation.",
+      "credit": "Andrew M. Baxter and Mark Shattuck stated the equivalence in the first part of Conjecture Twenty-Two. Nicholas Beaton and Nathan Britt gave the bijection to Callan trees for the first avoidance class. David Callan had already counted the second class by the same trees.",
+      "motivation": "Baxter and Shattuck asked whether the two length-four vincular patterns specified in the first part of their conjecture have the same avoidance count at every length. The common counts are the powered Catalan numbers.",
+      "statement": "For a vincular pattern $P$, let $A_n(P)$ be the number of permutations in $S_n$ avoiding $P$. Prove that $23\\text{-}1\\text{-}4$ and $1\\text{-}23\\text{-}4$ are Wilf-equivalent, that is,\n\n$$\\forall n\\in\\mathbb{Z}_{\\ge 0},\\qquad A_n(23\\text{-}1\\text{-}4)=A_n(1\\text{-}23\\text{-}4).$$",
+      "title": "Baxter and Shattuck’s first conjectured Wilf equivalence for vincular patterns"
+    },
+    "zh": {
+      "contribution": "冻结的 Lean 命题分别表达两种模式的位置相邻条件与严格相对值序，并比较每个非负长度的两类避免排列数，其中包括长度为零的空排列。",
+      "credit": "Andrew M. Baxter 与 Mark Shattuck 在猜想二十二第一项提出这项等价。Nicholas Beaton 与 Nathan Britt 给出第一类避免排列到 Callan 树的双射。David Callan 此前已用同一类树枚举第二类避免排列。",
+      "motivation": "Baxter 与 Shattuck 在猜想第一项中询问两个长度为四的连缀模式在每个排列长度下的避免数是否相等。两类避免排列都由幂 Catalan 数计数。",
+      "statement": "对连缀模式 $P$，令 $A_n(P)$ 表示 $S_n$ 中避免 $P$ 的排列数。证明 $23\\text{-}1\\text{-}4$ 与 $1\\text{-}23\\text{-}4$ Wilf 等价，即\n\n$$\\forall n\\in\\mathbb{Z}_{\\ge 0},\\qquad A_n(23\\text{-}1\\text{-}4)=A_n(1\\text{-}23\\text{-}4).$$",
+      "title": "Baxter 与 Shattuck 的首项连缀模式 Wilf 等价猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-152324-D8B6-BaxterShattuckFirstVincularWilfEquivalence",
+  "review_scope": {
+    "boundary_cases": "For lengths below four, every permutation avoids each pattern because four distinct positions are required. At zero there is one empty permutation.",
+    "correspondence": {
+      "conclusion": "The finite avoidance counts are equal for every length, exactly as specified by the definition of Wilf equivalence on printed page twenty.",
+      "correspondence": "Shifting the one-based positions and values to zero-based finite indices preserves relative order and adjacency. The two Lean subtypes select precisely the avoiding permutations.",
+      "definitions": "Section One defines occurrence by rank agreement and adjacency. The Lean predicates use strict order on the four selected values and a successor equality at the unique undashed gap in each pattern.",
+      "hypotheses": "The length is any nonnegative integer, the ambient objects are permutations of that length, and occurrences use four strictly increasing positions.",
+      "reviewer": "site-review-s2CbJjXLWSi1CndSyLVqP-uSsvgs_cfXK_IFeyL5Zhk",
+      "scope": "The target is the first item of the conjecture and concerns total avoidance counts. The conjecture's second item and later joint distributions pose separate mathematical obligations.",
+      "source_statement": "Baxter and Shattuck's Conjecture Twenty-Two, part one, on printed page forty-three asserts Wilf equivalence of the two displayed vincular patterns."
+    },
+    "dependencies": "The proposition uses Mathlib's finite indices, equivalences and natural cardinality with the two frozen occurrence definitions. The written derivation identifies the two counts with the number of Callan trees of that size.",
+    "domains": "Natural lengths include zero. Permutations act on finite indices, and the occurrences use four witnesses in the same finite index type.",
+    "nonvacuity": "The avoidance classes contain the decreasing permutation at every length. At length four each of the two rank words witnesses its own occurrence.",
+    "preparer": "site-publication-2949d0c2f7cc2f1cd39bcf66df74828a0aeaf3ce",
+    "reviewer": "site-review-s2CbJjXLWSi1CndSyLVqP-uSsvgs_cfXK_IFeyL5Zhk",
+    "source_sha256": "adfb1568b0fb2c87d451a1e82eb2ba689d8a9fa9fddab150141d5fa9ed1ec689",
+    "target_digest": "633d56ae203c9a1e3e1d2dd8b3aa173ff913a7967818a47d3f84bf634ff1a04d"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Andrew M. Baxter",
+      "Mark Shattuck"
+    ],
+    "locator": "Section Six, Future work, page forty-three, Conjecture Twenty-Two, part one.",
+    "path": "README.md",
+    "prior_credit": "Nicholas Beaton and Nathan Britt gave a size-preserving bijection from the avoiders of the first pattern to Callan trees and established the joint distribution of five statistics. David Callan’s earlier bijection gives the count for the second pattern by the same trees. Both counts are the powered Catalan numbers.",
+    "revision": "2949d0c2f7cc2f1cd39bcf66df74828a0aeaf3ce",
+    "sha256": "adfb1568b0fb2c87d451a1e82eb2ba689d8a9fa9fddab150141d5fa9ed1ec689"
+  },
+  "source_digest": "adfb1568b0fb2c87d451a1e82eb2ba689d8a9fa9fddab150141d5fa9ed1ec689",
+  "sources": {
+    "README.md": {
+      "sha256": "adfb1568b0fb2c87d451a1e82eb2ba689d8a9fa9fddab150141d5fa9ed1ec689"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef ContainsVincularTwoThreeOneFour {n : ℕ} (π : Equiv.Perm (Fin n)) : Prop :=\n  ∃ i₁ i₂ i₃ i₄ : Fin n,\n    i₂.val = i₁.val + 1 ∧ i₂ < i₃ ∧ i₃ < i₄ ∧\n      π i₃ < π i₁ ∧ π i₁ < π i₂ ∧ π i₂ < π i₄\n\ndef ContainsVincularOneTwoThreeFour {n : ℕ} (π : Equiv.Perm (Fin n)) : Prop :=\n  ∃ i₁ i₂ i₃ i₄ : Fin n,\n    i₁ < i₂ ∧ i₃.val = i₂.val + 1 ∧ i₃ < i₄ ∧\n      π i₁ < π i₂ ∧ π i₂ < π i₃ ∧ π i₃ < π i₄\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ,\n    Nat.card {π : Equiv.Perm (Fin n) // ¬ ContainsVincularTwoThreeOneFour π} =\n      Nat.card {π : Equiv.Perm (Fin n) // ¬ ContainsVincularOneTwoThreeFour π}\n",
+    "state": "preparing",
+    "target_digest": "633d56ae203c9a1e3e1d2dd8b3aa173ff913a7967818a47d3f84bf634ff1a04d"
+  },
+  "target_id": "proposition"
+}
