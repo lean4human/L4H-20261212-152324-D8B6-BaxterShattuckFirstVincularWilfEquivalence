@@ -9,5 +9,34 @@
   "harness_revision": "cf9d775bf15aa5f62dc9b0f89fcf0de95401c122",
   "repository": "lean4human/L4H-20261212-152324-D8B6-BaxterShattuckFirstVincularWilfEquivalence",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For a vincular pattern $P$, let $A_n(P)$ be the number of permutations in $S_n$ avoiding $P$. Prove that $23\\text{-}1\\text{-}4$ and $1\\text{-}23\\text{-}4$ are Wilf-equivalent, that is,\n\n$$\\forall n\\in\\mathbb{Z}_{\\ge 0},\\qquad A_n(23\\text{-}1\\text{-}4)=A_n(1\\text{-}23\\text{-}4).$$",
+          "title": "Baxter and Shattuck’s first conjectured Wilf equivalence for vincular patterns",
+          "value": "This identifies the first pattern with the Wilf class of the second and gives both avoidance classes the powered Catalan enumeration."
+        },
+        "zh": {
+          "statement": "对连缀模式 $P$，令 $A_n(P)$ 表示 $S_n$ 中避免 $P$ 的排列数。证明 $23\\text{-}1\\text{-}4$ 与 $1\\text{-}23\\text{-}4$ Wilf 等价，即\n\n$$\\forall n\\in\\mathbb{Z}_{\\ge 0},\\qquad A_n(23\\text{-}1\\text{-}4)=A_n(1\\text{-}23\\text{-}4).$$",
+          "title": "Baxter 与 Shattuck 的首项连缀模式 Wilf 等价猜想",
+          "value": "此等价将第一个模式归入第二个模式的 Wilf 类，两个避免类都由幂 Catalan 数计数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Andrew M. Baxter",
+          "Mark Shattuck"
+        ],
+        "locator": "Section Six, Future work, page forty-three, Conjecture Twenty-Two, part one.",
+        "path": "README.md",
+        "prior_credit": "Nicholas Beaton and Nathan Britt gave a size-preserving bijection from the avoiders of the first pattern to Callan trees and established the joint distribution of five statistics. David Callan’s earlier bijection gives the count for the second pattern by the same trees. Both counts are the powered Catalan numbers.",
+        "revision": "2949d0c2f7cc2f1cd39bcf66df74828a0aeaf3ce",
+        "sha256": "adfb1568b0fb2c87d451a1e82eb2ba689d8a9fa9fddab150141d5fa9ed1ec689"
+      },
+      "state": "preparing",
+      "target_digest": "633d56ae203c9a1e3e1d2dd8b3aa173ff913a7967818a47d3f84bf634ff1a04d"
+    }
+  }
 }
