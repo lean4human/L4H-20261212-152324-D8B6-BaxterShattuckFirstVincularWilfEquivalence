@@ -1511,9 +1511,9 @@ lemma range_succ_eq_cons_mapB (n : ℕ) :
     conv_rhs => rw [List.range_succ, List.map_append]
     simp
 
--- Helper: decompose a valid Segs of size n+1 as init ++ [(0, B)]
+-- Helper: decompose a valid Segs of size n+1 as segPref ++ [(0, B)]
 lemma validSegs_last_zero {n : ℕ} {ss : Segs} (h : IsValidSegs (n + 1) ss) :
-    ∃ init B, ss = init ++ [(0, B)] := by
+    ∃ segPref B, ss = segPref ++ [(0, B)] := by
   have hne : ss ≠ [] := by
     intro hnil; subst hnil
     have := h.1.length_eq; simp [flattenSegs] at this
@@ -1572,7 +1572,7 @@ lemma SegsSet_succ_zero (n : ℕ) : SegsSet (n + 1) 0 = ∅ := by
   ext ss
   simp only [SegsSet, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_and]
   intro h hl
-  obtain ⟨init, B, rfl⟩ := validSegs_last_zero h
+  obtain ⟨segPref, B, rfl⟩ := validSegs_last_zero h
   simp [segsLabel] at hl
 
 lemma SegsSet_label_le {n : ℕ} {ss : Segs} (h : IsValidSegs n ss) : segsLabel ss ≤ n := by
@@ -1584,9 +1584,9 @@ lemma SegsSet_label_le {n : ℕ} {ss : Segs} (h : IsValidSegs n ss) : segsLabel 
       | cons s rest => have := h.1.length_eq; simp [flattenSegs, flattenSeg] at this
     subst hnil; simp [segsLabel]
   | succ n =>
-    obtain ⟨init, B, rfl⟩ := validSegs_last_zero h
+    obtain ⟨segPref, B, rfl⟩ := validSegs_last_zero h
     simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _), List.getLast?_singleton]
-    have hlen : (flattenSegs (init ++ [(0, B)])).length = n + 1 := by simpa using h.1.length_eq
+    have hlen : (flattenSegs (segPref ++ [(0, B)])).length = n + 1 := by simpa using h.1.length_eq
     have hbv := h.2.2.1 (0, B) (by simp)
     have hB_le : B.length ≤ B.flatten.length := by
       have haux : ∀ (bs : List (List ℕ)), (∀ b ∈ bs, b ≠ []) → bs.length ≤ bs.flatten.length := by
@@ -1696,7 +1696,7 @@ lemma segsDom_shiftSegs {ss : Segs} (h : segsDom ss) : segsDom (shiftSegs ss) :=
         have := hdom.2 x₀ hx₀
         omega
 
--- Helper: in a valid Segs = init ++ [(0, B)], all elements of flattenSegs init are >= 1,
+-- Helper: in a valid Segs = segPref ++ [(0, B)], all elements of flattenSegs segPref are >= 1,
 -- and all elements of B.flatten are >= 1
 lemma validSegs_init_pos {n : ℕ} {prefInit : Segs} {B : List (List ℕ)}
     (h : IsValidSegs (n + 1) (prefInit ++ [(0, B)])) :
@@ -1756,13 +1756,13 @@ lemma expIV_mem {n k : ℕ} {ss : Segs} (h : ss ∈ SegsSet n k) :
       intro s hs; simp [expIV] at hs; subst hs; intro b hb; cases hb
     | succ k => rw [SegsSet_zero_succ] at h; cases h
   | succ n =>
-    obtain ⟨init, B, rfl⟩ := validSegs_last_zero h.1
+    obtain ⟨segPref, B, rfl⟩ := validSegs_last_zero h.1
     have hlab : B.length + 1 = k := by simpa [segsLabel] using h.2
-    have hrev : (init ++ [(0, B)]).reverse = (0, B) :: init.reverse := by simp
+    have hrev : (segPref ++ [(0, B)]).reverse = (0, B) :: segPref.reverse := by simp
     simp only [expIV, hrev, List.reverse_reverse]
     set B' := B.map (List.map (· + 1))
     obtain ⟨hinit_pos, _, hB_pos⟩ := validSegs_init_pos h.1
-    have hdom_all := (segsDom_append_iff init [(0, B)]).1 h.1.2.2.2
+    have hdom_all := (segsDom_append_iff segPref [(0, B)]).1 h.1.2.2.2
     refine ⟨⟨?_, ?_, ?_, ?_⟩, by simp [segsLabel, B', hlab]⟩
     · apply perm_insert_zero_shift h.1.1
       rw [flattenSegs_append, flattenSegs_shiftSegs]
@@ -1772,13 +1772,13 @@ lemma expIV_mem {n k : ℕ} {ss : Segs} (h : ss ∈ SegsSet n k) :
         simp [B', List.map_flatten, List.map_map, Function.comp_def]
       rw [hB'fl]
       -- (init_shifted ++ 0 :: (B_shifted ++ [1])) ~ 0 :: (init_shifted ++ 1 :: B_shifted)
-      change ((flattenSegs init).map (· + 1) ++ 0 :: (B.flatten.map (· + 1) ++ [1])).Perm
-        (0 :: ((flattenSegs init).map (· + 1) ++ 1 :: B.flatten.map (· + 1)))
-      have h1 : (flattenSegs init).map (· + 1) ++ 0 :: (B.flatten.map (· + 1) ++ [1])
-          = ((flattenSegs init).map (· + 1) ++ 0 :: B.flatten.map (· + 1)) ++ [1] := by simp [List.append_assoc]
+      change ((flattenSegs segPref).map (· + 1) ++ 0 :: (B.flatten.map (· + 1) ++ [1])).Perm
+        (0 :: ((flattenSegs segPref).map (· + 1) ++ 1 :: B.flatten.map (· + 1)))
+      have h1 : (flattenSegs segPref).map (· + 1) ++ 0 :: (B.flatten.map (· + 1) ++ [1])
+          = ((flattenSegs segPref).map (· + 1) ++ 0 :: B.flatten.map (· + 1)) ++ [1] := by simp [List.append_assoc]
       rw [h1]
-      have h2 : (((flattenSegs init).map (· + 1) ++ 0 :: B.flatten.map (· + 1)) ++ [1]).Perm
-          (0 :: ((flattenSegs init).map (· + 1) ++ (B.flatten.map (· + 1) ++ [1]))) := by
+      have h2 : (((flattenSegs segPref).map (· + 1) ++ 0 :: B.flatten.map (· + 1)) ++ [1]).Perm
+          (0 :: ((flattenSegs segPref).map (· + 1) ++ (B.flatten.map (· + 1) ++ [1]))) := by
         rw [List.append_assoc]; exact List.perm_middle
       have h3 : (B.flatten.map (· + 1) ++ [1]).Perm (1 :: B.flatten.map (· + 1)) :=
         List.perm_append_comm
@@ -1786,7 +1786,7 @@ lemma expIV_mem {n k : ℕ} {ss : Segs} (h : ss ∈ SegsSet n k) :
     · rw [List.map_append, List.map_singleton, List.pairwise_append]
       have hpw_init := (List.pairwise_append.1 (by simpa [List.map_append] using h.1.2.1)).1
       refine ⟨?_, by simp, ?_⟩
-      · have heq : (shiftSegs init).map Prod.fst = (init.map Prod.fst).map (· + 1) := by
+      · have heq : (shiftSegs segPref).map Prod.fst = (segPref.map Prod.fst).map (· + 1) := by
           simp [shiftSegs, shiftSeg, List.map_map, Function.comp_def]
         rw [heq]
         exact hpw_init.map (· + 1) (fun _ _ hab => by omega)
@@ -1894,18 +1894,18 @@ lemma expI_mem {n k : ℕ} {ss : Segs} (h : ss ∈ SegsSet n (k + 1)) :
   | zero =>
     rw [SegsSet_zero_succ] at h; exact False.elim h
   | succ n =>
-    obtain ⟨init, B, rfl⟩ := validSegs_last_zero h.1
+    obtain ⟨segPref, B, rfl⟩ := validSegs_last_zero h.1
     have hBlen : B.length = k := by
       have hl := h.2
       simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _),
         List.getLast?_singleton] at hl
       omega
-    have hexp : expI (init ++ [(0, B)]) = shiftSegs init ++ [(1, []), (0, B.map (List.map (· + 1)))] := by
+    have hexp : expI (segPref ++ [(0, B)]) = shiftSegs segPref ++ [(1, []), (0, B.map (List.map (· + 1)))] := by
       simp [expI, List.reverse_append]
     rw [hexp]
     set B' := B.map (List.map (· + 1))
     obtain ⟨hinit_pos, hinit_fl_pos, hB_pos⟩ := validSegs_init_pos h.1
-    have hdom_all := (segsDom_append_iff init [(0, B)]).1 h.1.2.2.2
+    have hdom_all := (segsDom_append_iff segPref [(0, B)]).1 h.1.2.2.2
     refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩
     · apply perm_insert_zero_shift h.1.1
       rw [flattenSegs_append, flattenSegs_append, flattenSegs_shiftSegs]
@@ -1991,7 +1991,7 @@ lemma expIII_mem {n k p : ℕ} {ss : Segs} (hp : p < k) (h : ss ∈ SegsSet n (k
   | zero =>
     rw [SegsSet_zero_succ] at h; exact False.elim h
   | succ n =>
-    obtain ⟨init, B, rfl⟩ := validSegs_last_zero h.1
+    obtain ⟨segPref, B, rfl⟩ := validSegs_last_zero h.1
     have hBlen : B.length = k := by
       have hl := h.2
       simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _),
@@ -2003,7 +2003,7 @@ lemma expIII_mem {n k p : ℕ} {ss : Segs} (hp : p < k) (h : ss ∈ SegsSet n (k
     have hgetD : B'.getD p [] = B'[p]'hp' := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hp', Option.getD_some]
     set Bnew := B'.take p ++ [1 :: B'[p]'hp'] ++ B'.drop (p + 1)
-    have hexp : expIII p (init ++ [(0, B)]) = shiftSegs init ++ [(0, Bnew)] := by
+    have hexp : expIII p (segPref ++ [(0, B)]) = shiftSegs segPref ++ [(0, Bnew)] := by
       rw [expIII_append]; dsimp only; rw [hgetD]
     rw [hexp]
     have hBnew_len : Bnew.length = k := by
@@ -2014,7 +2014,7 @@ lemma expIII_mem {n k p : ℕ} {ss : Segs} (hp : p < k) (h : ss ∈ SegsSet n (k
         _ = B'.take p ++ (B'[p]'hp' :: B'.drop (p + 1)) := by rw [List.drop_eq_getElem_cons hp']
         _ = B'.take p ++ [B'[p]'hp'] ++ B'.drop (p + 1) := by simp [List.append_assoc]
     obtain ⟨hinit_pos, hinit_fl_pos, hB_pos⟩ := validSegs_init_pos h.1
-    have hdom_all := (segsDom_append_iff init [(0, B)]).1 h.1.2.2.2
+    have hdom_all := (segsDom_append_iff segPref [(0, B)]).1 h.1.2.2.2
     have hbp_ne : B'[p]'hp' ≠ [] := by
       have hpB : p < B.length := by omega
       have := (h.1.2.2.1 (0, B) (by simp) (B[p]'hpB) (List.getElem_mem hpB)).1
@@ -2049,8 +2049,8 @@ lemma expIII_mem {n k p : ℕ} {ss : Segs} (hp : p < k) (h : ss ∈ SegsSet n (k
         exact List.perm_middle
       rw [← hB'_fl]
       have h1 : (0 :: Bnew.flatten).Perm (0 :: 1 :: B'.flatten) := hBnew_fl.cons 0
-      have h3 : ((flattenSegs init).map (· + 1) ++ (0 :: Bnew.flatten)).Perm
-          ((flattenSegs init).map (· + 1) ++ (0 :: 1 :: B'.flatten)) := h1.append_left _
+      have h3 : ((flattenSegs segPref).map (· + 1) ++ (0 :: Bnew.flatten)).Perm
+          ((flattenSegs segPref).map (· + 1) ++ (0 :: 1 :: B'.flatten)) := h1.append_left _
       exact h3.trans List.perm_middle
     · rw [List.map_append, List.pairwise_append]
       refine ⟨?_, by simp, ?_⟩
@@ -2191,7 +2191,7 @@ lemma expII_mem {n k m j : ℕ} {ss : Segs} (hm : k + 2 ≤ m) (hj : j < k + 1) 
     | zero => omega
     | succ m' => rw [SegsSet_zero_succ] at h; exact False.elim h
   | succ n =>
-    obtain ⟨init, B, rfl⟩ := validSegs_last_zero h.1
+    obtain ⟨segPref, B, rfl⟩ := validSegs_last_zero h.1
     have hBlen : B.length = m - 1 := by
       have hl := h.2
       simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _),
@@ -2206,7 +2206,7 @@ lemma expII_mem {n k m j : ℕ} {ss : Segs} (hm : k + 2 ≤ m) (hj : j < k + 1) 
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hsj_lt, Option.getD_some]
     set kept := B'.take sIdx ++ [B'[sIdx + j]'hsj_lt]
     set moved := (B'.drop sIdx).take j ++ B'.drop (sIdx + j + 1)
-    have hexp : expII k j (init ++ [(0, B)]) = shiftSegs init ++ [(1, kept), (0, moved)] := by
+    have hexp : expII k j (segPref ++ [(0, B)]) = shiftSegs segPref ++ [(1, kept), (0, moved)] := by
       rw [expII_append]; dsimp only; rw [hgetD]
     rw [hexp]
     have hkept_len : kept.length = sIdx + 1 := by
@@ -2229,7 +2229,7 @@ lemma expII_mem {n k m j : ℕ} {ss : Segs} (hm : k + 2 ≤ m) (hj : j < k + 1) 
         List.perm_append_comm
       simpa [List.append_assoc] using hsw.append_right (B'.drop (sIdx + j + 1))
     obtain ⟨hinit_pos, hinit_fl_pos, hB_pos⟩ := validSegs_init_pos h.1
-    have hdom_all := (segsDom_append_iff init [(0, B)]).1 h.1.2.2.2
+    have hdom_all := (segsDom_append_iff segPref [(0, B)]).1 h.1.2.2.2
     have hkept_mem : ∀ b ∈ kept, b ∈ B' := by
       intro b hb
       simp only [kept, List.mem_append, List.mem_singleton] at hb
@@ -2268,8 +2268,8 @@ lemma expII_mem {n k m j : ℕ} {ss : Segs} (hm : k + 2 ≤ m) (hj : j < k + 1) 
         simpa [List.cons_append] using ha
       have h2 : (0 :: 1 :: (kept.flatten ++ moved.flatten)).Perm (0 :: 1 :: B'.flatten) :=
         (hkm_fl.cons 1).cons 0
-      have h3 : ((flattenSegs init).map (· + 1) ++ (1 :: kept.flatten ++ (0 :: moved.flatten))).Perm
-          ((flattenSegs init).map (· + 1) ++ (0 :: 1 :: B'.flatten)) :=
+      have h3 : ((flattenSegs segPref).map (· + 1) ++ (1 :: kept.flatten ++ (0 :: moved.flatten))).Perm
+          ((flattenSegs segPref).map (· + 1) ++ (0 :: 1 :: B'.flatten)) :=
         (h1.trans h2).append_left _
       exact h3.trans List.perm_middle
     · rw [List.map_append, List.pairwise_append]
@@ -2489,32 +2489,32 @@ lemma expIV_injOn (n k : ℕ) : Set.InjOn expIV (SegsSet n k) := by
       exact h₁.trans h₂.symm
     | succ k => rw [SegsSet_zero_succ] at h₁; exact False.elim h₁
   | succ n =>
-    obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-    obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+    obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+    obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
     simp only [expIV, List.reverse_append, List.reverse_singleton, List.singleton_append,
       List.reverse_reverse] at heq
     have hsplit := List.append_inj_right' heq rfl
     have hpref := List.append_inj_left' heq rfl
-    have hinit : init₁ = init₂ := shiftSegs_inj hpref
+    have hsegPref : segPref₁ = segPref₂ := shiftSegs_inj hpref
     simp only [List.cons.injEq, Prod.mk.injEq, true_and, and_true] at hsplit
     have hB : B₁ = B₂ := map_map_add_one_inj (List.append_cancel_right hsplit)
-    rw [hinit, hB]
+    rw [hsegPref, hB]
 
 lemma expI_injOn (n k : ℕ) : Set.InjOn expI (SegsSet n (k + 1)) := by
   intro ss₁ h₁ ss₂ h₂ heq
   cases n with
   | zero => rw [SegsSet_zero_succ] at h₁; exact False.elim h₁
   | succ n =>
-    obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-    obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+    obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+    obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
     simp only [expI, List.reverse_append, List.reverse_singleton, List.singleton_append,
       List.reverse_reverse] at heq
     have hsplit := List.append_inj_right' heq rfl
     have hpref := List.append_inj_left' heq rfl
-    have hinit : init₁ = init₂ := shiftSegs_inj hpref
+    have hsegPref : segPref₁ = segPref₂ := shiftSegs_inj hpref
     simp only [List.cons.injEq, Prod.mk.injEq, true_and, and_true] at hsplit
     have hB : B₁ = B₂ := map_map_add_one_inj hsplit
-    rw [hinit, hB]
+    rw [hsegPref, hB]
 
 lemma expIII_params_unique {n k p₁ p₂ : ℕ} {ss₁ ss₂ : Segs}
     (hp₁ : p₁ < k) (hp₂ : p₂ < k)
@@ -2523,8 +2523,8 @@ lemma expIII_params_unique {n k p₁ p₂ : ℕ} {ss₁ ss₂ : Segs}
   cases n with
   | zero => rw [SegsSet_zero_succ] at h₁; exact False.elim h₁
   | succ n =>
-    obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-    obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+    obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+    obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
     have hB₁_len : B₁.length = k := by
       have hl := h₁.2
       simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _),
@@ -2539,16 +2539,16 @@ lemma expIII_params_unique {n k p₁ p₂ : ℕ} {ss₁ ss₂ : Segs}
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp [B₁', hB₁_len] <;> omega), Option.getD_some]
     have hgetD₂ : B₂'.getD p₂ [] = B₂'[p₂]'(by simp [B₂', hB₂_len] <;> omega) := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp [B₂', hB₂_len] <;> omega), Option.getD_some]
-    have hexp₁ : expIII p₁ (init₁ ++ [(0, B₁)]) =
-        shiftSegs init₁ ++ [(0, B₁'.take p₁ ++ [1 :: B₁'[p₁]'(by simp [B₁', hB₁_len] <;> omega)] ++ B₁'.drop (p₁ + 1))] := by
+    have hexp₁ : expIII p₁ (segPref₁ ++ [(0, B₁)]) =
+        shiftSegs segPref₁ ++ [(0, B₁'.take p₁ ++ [1 :: B₁'[p₁]'(by simp [B₁', hB₁_len] <;> omega)] ++ B₁'.drop (p₁ + 1))] := by
       rw [expIII_append]; dsimp only; rw [hgetD₁]
-    have hexp₂ : expIII p₂ (init₂ ++ [(0, B₂)]) =
-        shiftSegs init₂ ++ [(0, B₂'.take p₂ ++ [1 :: B₂'[p₂]'(by simp [B₂', hB₂_len] <;> omega)] ++ B₂'.drop (p₂ + 1))] := by
+    have hexp₂ : expIII p₂ (segPref₂ ++ [(0, B₂)]) =
+        shiftSegs segPref₂ ++ [(0, B₂'.take p₂ ++ [1 :: B₂'[p₂]'(by simp [B₂', hB₂_len] <;> omega)] ++ B₂'.drop (p₂ + 1))] := by
       rw [expIII_append]; dsimp only; rw [hgetD₂]
     rw [hexp₁, hexp₂] at heq
     have hpref := List.append_inj_left' heq rfl
     have hlast := List.append_inj_right' heq rfl
-    have hinit : init₁ = init₂ := shiftSegs_inj hpref
+    have hsegPref : segPref₁ = segPref₂ := shiftSegs_inj hpref
     simp only [List.cons.injEq, Prod.mk.injEq, true_and, and_true] at hlast
     set M₁ := B₁'.take p₁ ++ [1 :: B₁'[p₁]'(by simp [B₁', hB₁_len] <;> omega)] ++ B₁'.drop (p₁ + 1)
     set M₂ := B₂'.take p₂ ++ [1 :: B₂'[p₂]'(by simp [B₂', hB₂_len] <;> omega)] ++ B₂'.drop (p₂ + 1)
@@ -2619,7 +2619,7 @@ lemma expIII_params_unique {n k p₁ p₂ : ℕ} {ss₁ ss₂ : Segs}
           have hMi' : B₁'[p₁ + 1 + (i - (B₁'.take p₁ ++ [1 :: B₁'[p₁]'(by simp [B₁', hB₁_len] <;> omega)]).length)]'(by omega) =
               B₂'[p₁ + 1 + (i - (B₂'.take p₁ ++ [1 :: B₂'[p₁]'(by simp [B₂', hB₂_len] <;> omega)]).length)]'(by omega) := hMi
           simpa only [he1, he2] using hMi'
-    exact ⟨rfl, by rw [hinit, map_map_add_one_inj hB'_eq]⟩
+    exact ⟨rfl, by rw [hsegPref, map_map_add_one_inj hB'_eq]⟩
 
 lemma expII_params_unique {n k m₁ m₂ j₁ j₂ : ℕ} {ss₁ ss₂ : Segs}
     (hm₁ : k + 2 ≤ m₁) (hm₂ : k + 2 ≤ m₂)
@@ -2632,8 +2632,8 @@ lemma expII_params_unique {n k m₁ m₂ j₁ j₂ : ℕ} {ss₁ ss₂ : Segs}
     | zero => omega
     | succ m₁' => rw [SegsSet_zero_succ] at h₁; exact False.elim h₁
   | succ n =>
-    obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-    obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+    obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+    obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
     have hB₁_len : B₁.length = m₁ - 1 := by
       have hl := h₁.2
       simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _),
@@ -2656,14 +2656,14 @@ lemma expII_params_unique {n k m₁ m₂ j₁ j₂ : ℕ} {ss₁ ss₂ : Segs}
     set moved₁ := (B₁'.drop sIdx₁).take j₁ ++ B₁'.drop (sIdx₁ + j₁ + 1)
     set kept₂ := B₂'.take sIdx₂ ++ [B₂'[sIdx₂ + j₂]'hsj₂]
     set moved₂ := (B₂'.drop sIdx₂).take j₂ ++ B₂'.drop (sIdx₂ + j₂ + 1)
-    have hexp₁ : expII k j₁ (init₁ ++ [(0, B₁)]) = shiftSegs init₁ ++ [(1, kept₁), (0, moved₁)] := by
+    have hexp₁ : expII k j₁ (segPref₁ ++ [(0, B₁)]) = shiftSegs segPref₁ ++ [(1, kept₁), (0, moved₁)] := by
       rw [expII_append]; dsimp only; rw [hgetD₁]
-    have hexp₂ : expII k j₂ (init₂ ++ [(0, B₂)]) = shiftSegs init₂ ++ [(1, kept₂), (0, moved₂)] := by
+    have hexp₂ : expII k j₂ (segPref₂ ++ [(0, B₂)]) = shiftSegs segPref₂ ++ [(1, kept₂), (0, moved₂)] := by
       rw [expII_append]; dsimp only; rw [hgetD₂]
     rw [hexp₁, hexp₂] at heq
     have hpref := List.append_inj_left' heq rfl
     have htail := List.append_inj_right' heq rfl
-    have hinit : init₁ = init₂ := shiftSegs_inj hpref
+    have hsegPref : segPref₁ = segPref₂ := shiftSegs_inj hpref
     simp only [List.cons.injEq, Prod.mk.injEq, true_and, and_true] at htail
     obtain ⟨hkept_eq, hmoved_eq⟩ := htail
     have hm_eq : m₁ = m₂ := by
@@ -2684,8 +2684,8 @@ lemma expII_params_unique {n k m₁ m₂ j₁ j₂ : ℕ} {ss₁ ss₂ : Segs}
       obtain ⟨mx, hmx₁⟩ : ∃ mx, (B₁'[sIdx₁ + j₁]'hsj₁).getLast? = some mx :=
         Option.ne_none_iff_exists'.1 (by simp [List.getLast?_eq_none_iff, hbstar_ne])
       have hmx₂ : (B₂'[sIdx₂ + j₂]'hsj₂).getLast? = some mx := by rwa [← hbstar_eq]
-      have hdom₁ := (segsDom_singleton 0 B₁).1 ((segsDom_append_iff init₁ [(0, B₁)]).1 h₁.1.2.2.2).2.1
-      have hdom₂ := (segsDom_singleton 0 B₂).1 ((segsDom_append_iff init₂ [(0, B₂)]).1 h₂.1.2.2.2).2.1
+      have hdom₁ := (segsDom_singleton 0 B₁).1 ((segsDom_append_iff segPref₁ [(0, B₁)]).1 h₁.1.2.2.2).2.1
+      have hdom₂ := (segsDom_singleton 0 B₂).1 ((segsDom_append_iff segPref₂ [(0, B₂)]).1 h₂.1.2.2.2).2.1
       have hdom₁' : ∀ a b (ha : a < B₁'.length) (hb : b < B₁'.length), a < b →
           ∀ mxa mxb, (B₁'[a]'ha).getLast? = some mxa → (B₁'[b]'hb).getLast? = some mxb → mxb < mxa := by
         intro a b ha hb hab mxa mxb hma hmb
@@ -2798,7 +2798,7 @@ lemma expII_params_unique {n k m₁ m₂ j₁ j₂ : ℕ} {ss₁ ss₂ : Segs}
         _ = B₂'.take sIdx₂ ++ (B₂'.drop sIdx₂).take j₁ ++ [B₂'[sIdx₂ + j₁]'hsj₂] ++ B₂'.drop (sIdx₂ + j₁ + 1) := by
               simp [List.append_assoc]
     have hB'_eq : B₁' = B₂' := by rw [hB₁'_split, hB₂'_split, htake_eq, hmtake_eq, hbstar_eq, hmdrop_eq]
-    exact ⟨rfl, rfl, by rw [hinit, map_map_add_one_inj hB'_eq]⟩
+    exact ⟨rfl, rfl, by rw [hsegPref, map_map_add_one_inj hB'_eq]⟩
 
 
 -- Disjointness among the 4 expansion families
@@ -2823,8 +2823,8 @@ lemma segs_getLast2_ne_one_of_shift {prefInit : Segs} {B : List (List ℕ)}
 lemma expIV_ne_expI {n k : ℕ} {ss₁ ss₂ : Segs}
     (h₁ : ss₁ ∈ SegsSet (n + 1) k) (h₂ : ss₂ ∈ SegsSet (n + 1) (k + 1)) :
     expIV ss₁ ≠ expI ss₂ := by
-  obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-  obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+  obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+  obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
   simp only [expIV, expI, List.reverse_append, List.reverse_cons, List.reverse_nil,
     List.nil_append, List.singleton_append, List.reverse_reverse]
   exact segs_getLast2_ne_one_of_shift (validSegs_init_pos h₁.1).1 _ _ _
@@ -2832,8 +2832,8 @@ lemma expIV_ne_expI {n k : ℕ} {ss₁ ss₂ : Segs}
 lemma expIV_ne_expII {n k m j : ℕ} {ss₁ ss₂ : Segs}
     (h₁ : ss₁ ∈ SegsSet (n + 1) k) (h₂ : ss₂ ∈ SegsSet (n + 1) m) :
     expIV ss₁ ≠ expII k j ss₂ := by
-  obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-  obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+  obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+  obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
   rw [expII_append]
   simp only [expIV, List.reverse_append, List.reverse_cons, List.reverse_nil,
     List.nil_append, List.singleton_append, List.reverse_reverse]
@@ -2842,8 +2842,8 @@ lemma expIV_ne_expII {n k m j : ℕ} {ss₁ ss₂ : Segs}
 lemma expIII_ne_expI {n k p : ℕ} {ss₁ ss₂ : Segs}
     (h₁ : ss₁ ∈ SegsSet (n + 1) (k + 1)) (h₂ : ss₂ ∈ SegsSet (n + 1) (k + 1)) :
     expIII p ss₁ ≠ expI ss₂ := by
-  obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-  obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+  obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+  obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
   rw [expIII_append]
   simp only [expI, List.reverse_append, List.reverse_cons, List.reverse_nil,
     List.nil_append, List.singleton_append, List.reverse_reverse]
@@ -2852,16 +2852,16 @@ lemma expIII_ne_expI {n k p : ℕ} {ss₁ ss₂ : Segs}
 lemma expIII_ne_expII {n k p m j : ℕ} {ss₁ ss₂ : Segs}
     (h₁ : ss₁ ∈ SegsSet (n + 1) (k + 1)) (h₂ : ss₂ ∈ SegsSet (n + 1) m) :
     expIII p ss₁ ≠ expII k j ss₂ := by
-  obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-  obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+  obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+  obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
   rw [expIII_append, expII_append]
   exact segs_getLast2_ne_one_of_shift (validSegs_init_pos h₁.1).1 _ _ _
 
 lemma expIV_ne_expIII {n k p : ℕ} {ss₁ ss₂ : Segs} (hp : p < k)
     (h₁ : ss₁ ∈ SegsSet (n + 1) k) (h₂ : ss₂ ∈ SegsSet (n + 1) (k + 1)) :
     expIV ss₁ ≠ expIII p ss₂ := by
-  obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-  obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+  obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+  obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
   have hB₂_len : B₂.length = k := by
     have hl := h₂.2
     simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _),
@@ -2901,8 +2901,8 @@ lemma expIV_ne_expIII {n k p : ℕ} {ss₁ ss₂ : Segs} (hp : p < k)
 lemma expI_ne_expII {n k m j : ℕ} {ss₁ ss₂ : Segs}
     (h₁ : ss₁ ∈ SegsSet (n + 1) (k + 1)) (h₂ : ss₂ ∈ SegsSet (n + 1) m) :
     expI ss₁ ≠ expII k j ss₂ := by
-  obtain ⟨init₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
-  obtain ⟨init₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
+  obtain ⟨segPref₁, B₁, rfl⟩ := validSegs_last_zero h₁.1
+  obtain ⟨segPref₂, B₂, rfl⟩ := validSegs_last_zero h₂.1
   rw [expII_append]
   simp only [expI, List.reverse_append, List.reverse_cons, List.reverse_nil,
     List.nil_append, List.singleton_append, List.reverse_reverse]
@@ -2975,18 +2975,18 @@ lemma SegsSet_one_one : SegsSet 1 1 = {[(0, [])]} := by
   simp only [Set.mem_singleton_iff]
   constructor
   · intro h
-    obtain ⟨init, B, rfl⟩ := validSegs_last_zero h.1
+    obtain ⟨segPref, B, rfl⟩ := validSegs_last_zero h.1
     have hBlen : B.length = 0 := by
       have hl := h.2
       simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _),
         List.getLast?_singleton] at hl; omega
     have hBnil : B = [] := List.eq_nil_of_length_eq_zero hBlen
     subst hBnil
-    have hlen : (flattenSegs (init ++ [(0, [])])).length = 1 := by simpa using h.1.1.length_eq
+    have hlen : (flattenSegs (segPref ++ [(0, [])])).length = 1 := by simpa using h.1.1.length_eq
     simp only [flattenSegs_append, flattenSegs, List.flatMap_singleton, flattenSeg,
       List.flatten_nil, List.length_append, List.length_singleton] at hlen
-    have hinit_nil : init = [] := by
-      cases init with
+    have hinit_nil : segPref = [] := by
+      cases segPref with
       | nil => rfl
       | cons s rest => simp [flattenSeg] at hlen
     subst hinit_nil; rfl
@@ -3101,21 +3101,21 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
   ext ss
   constructor
   · intro h
-    obtain ⟨init, B, rfl⟩ := validSegs_last_zero h.1
+    obtain ⟨segPref, B, rfl⟩ := validSegs_last_zero h.1
     have hBlen : B.length = k := by
       have hl := h.2
       simp only [segsLabel, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _),
         List.getLast?_singleton] at hl; omega
-    have hnd : (flattenSegs (init ++ [(0, B)])).Nodup := h.1.1.nodup_iff.2 List.nodup_range
-    have h1mem : 1 ∈ flattenSegs (init ++ [(0, B)]) := by rw [h.1.1.mem_iff]; simp
+    have hnd : (flattenSegs (segPref ++ [(0, B)])).Nodup := h.1.1.nodup_iff.2 List.nodup_range
+    have h1mem : 1 ∈ flattenSegs (segPref ++ [(0, B)]) := by rw [h.1.1.mem_iff]; simp
     obtain ⟨hinit_pos, hinit_fl_pos, hB_pos⟩ := validSegs_init_pos h.1
-    have hdom_all := (segsDom_append_iff init [(0, B)]).1 h.1.2.2.2
+    have hdom_all := (segsDom_append_iff segPref [(0, B)]).1 h.1.2.2.2
     rw [flattenSegs_append, List.mem_append] at h1mem
     rcases h1mem with h1_init | h1_last
-    · have hinit_ne : init ≠ [] := by intro hnil; subst hnil; simp [flattenSegs] at h1_init
+    · have hinit_ne : segPref ≠ [] := by intro hnil; subst hnil; simp [flattenSegs] at h1_init
       have hinit_split := List.dropLast_append_getLast hinit_ne
-      set pref := init.dropLast
-      set sLast := init.getLast hinit_ne
+      set pref := segPref.dropLast
+      set sLast := segPref.getLast hinit_ne
       have hsLast_fst : sLast.1 = 1 := by
         rw [← hinit_split, flattenSegs_append, List.mem_append] at h1_init
         rcases h1_init with h1_pref | h1_sl
@@ -3133,7 +3133,7 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
           have hsl_pos := hinit_pos sLast (List.getLast_mem hinit_ne)
           omega
       set K := sLast.2
-      have hss_eq : init ++ [(0, B)] = pref ++ [(1, K), (0, B)] := by
+      have hss_eq : segPref ++ [(0, B)] = pref ++ [(1, K), (0, B)] := by
         have hsLast_eq : sLast = (1, K) := Prod.ext hsLast_fst rfl
         rw [← hinit_split, hsLast_eq, List.append_assoc]; rfl
       have hpref_pos : ∀ s ∈ pref, 2 ≤ s.1 := by
@@ -3595,7 +3595,7 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
           · exact ⟨rest, rfl⟩
           · have := hpw.1 1 h1_r; omega
       obtain ⟨rest, hbp_eq⟩ := hbp_head
-      have hinit_ge2 : ∀ s ∈ init, 2 ≤ s.1 := by
+      have hinit_ge2 : ∀ s ∈ segPref, 2 ≤ s.1 := by
         intro s hs
         have hs1 := hinit_pos s hs
         have hne1 : s.1 ≠ 1 := by
@@ -3604,14 +3604,14 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
           exact hnd_12 1 (List.mem_flatMap.2 ⟨s, hs, by simp [flattenSeg, h1]⟩)
             1 (by simp only [flattenSegs, List.flatMap_singleton, flattenSeg, List.mem_cons, List.mem_flatten]; exact Or.inr ⟨B[p]'hp, List.getElem_mem hp, h1_bp⟩) rfl
         omega
-      have hinit_fl_ge2 : ∀ x ∈ flattenSegs init, 2 ≤ x := by
+      have hinit_fl_ge2 : ∀ x ∈ flattenSegs segPref, 2 ≤ x := by
         intro x hx
         rw [flattenSegs, List.mem_flatMap] at hx; obtain ⟨s, hs, hxs⟩ := hx
         have := flattenSeg_ge s (h.1.2.2.1 s (List.mem_append_left _ hs)) x hxs
         have := hinit_ge2 s hs; omega
-      have hpw_init : (init.map Prod.fst).Pairwise (· > ·) := by
+      have hpw_init : (segPref.map Prod.fst).Pairwise (· > ·) := by
         have hpw := h.1.2.1; rw [List.map_append, List.pairwise_append] at hpw; exact hpw.1
-      have hbv_init : ∀ s ∈ init, blocksValid s.1 s.2 :=
+      have hbv_init : ∀ s ∈ segPref, blocksValid s.1 s.2 :=
         fun s hs => h.1.2.2.1 s (List.mem_append_left _ hs)
       cases rest with
       | nil =>
@@ -3650,9 +3650,9 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
             exact hnd_b 1 (List.mem_flatten.2 ⟨b, hb, hx⟩) 1 List.mem_cons_self rfl
           omega
         set B₀ := Binit.map (List.map (· - 1))
-        set ss₀ := unshiftSegs init ++ [(0, B₀)]
+        set ss₀ := unshiftSegs segPref ++ [(0, B₀)]
         refine ⟨ss₀, ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
-        · have hfl_ss₀ : (flattenSegs ss₀).map (· + 1) = flattenSegs init ++ (1 :: Binit.flatten) := by
+        · have hfl_ss₀ : (flattenSegs ss₀).map (· + 1) = flattenSegs segPref ++ (1 :: Binit.flatten) := by
             rw [flattenSegs_append, List.map_append, flattenSegs_unshiftSegs]
             simp only [flattenSegs, List.flatMap_singleton, flattenSeg, List.map_cons, B₀]
             congr 1
@@ -3662,7 +3662,7 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
               exact map_sub_one_add_one (fun x hx => by
                 rw [List.mem_flatten] at hx; obtain ⟨b, hb, hxb⟩ := hx
                 have := hBinit_ge2 b hb x hxb; omega)
-          have hrel : (flattenSegs (init ++ [(0, B)])).Perm (0 :: (flattenSegs ss₀).map (· + 1)) := by
+          have hrel : (flattenSegs (segPref ++ [(0, B)])).Perm (0 :: (flattenSegs ss₀).map (· + 1)) := by
             rw [hfl_ss₀, flattenSegs_append, hB_split]
             simp only [flattenSegs, List.flatMap_singleton, flattenSeg, List.flatten_append, List.flatten_singleton]
             have h1 : (0 :: (Binit.flatten ++ [1])).Perm (0 :: 1 :: Binit.flatten) :=
@@ -3732,7 +3732,7 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
         · simp only [ss₀, expIV, List.reverse_append, List.reverse_cons, List.reverse_nil,
             List.nil_append, List.singleton_append, List.reverse_reverse]
           congr 1
-          · exact shiftSegs_unshiftSegs init (fun x hx => by have := hinit_fl_ge2 x hx; omega)
+          · exact shiftSegs_unshiftSegs segPref (fun x hx => by have := hinit_fl_ge2 x hx; omega)
           · congr 1; congr 1
             rw [map_blocks_sub_add (fun b hb x hx => by have := hBinit_ge2 b hb x hx; omega), ← hB_split]
       | cons a rest' =>
@@ -3783,10 +3783,10 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
             · have := hbv_p.2.1; rw [hbp_eq, List.pairwise_cons] at this; exact this.2
             · exact (h.1.2.2.1 (0, B) (by simp) b (List.mem_of_mem_drop hb)).2.1
         set B₀ := B₁.map (List.map (· - 1))
-        set ss₀ := unshiftSegs init ++ [(0, B₀)]
+        set ss₀ := unshiftSegs segPref ++ [(0, B₀)]
         simp only [Set.mem_iUnion, Finset.mem_range, Set.mem_image]
         refine ⟨p, by omega, ss₀, ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
-        · have hfl_ss₀ : (flattenSegs ss₀).map (· + 1) = flattenSegs init ++ (1 :: B₁.flatten) := by
+        · have hfl_ss₀ : (flattenSegs ss₀).map (· + 1) = flattenSegs segPref ++ (1 :: B₁.flatten) := by
             rw [flattenSegs_append, List.map_append, flattenSegs_unshiftSegs]
             simp only [flattenSegs, List.flatMap_singleton, flattenSeg, List.map_cons, B₀]
             congr 1
@@ -3796,7 +3796,7 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
               exact map_sub_one_add_one (fun x hx => by
                 rw [List.mem_flatten] at hx; obtain ⟨b, hb, hxb⟩ := hx
                 have := hB₁_ge2 b hb x hxb; omega)
-          have hrel : (flattenSegs (init ++ [(0, B)])).Perm (0 :: (flattenSegs ss₀).map (· + 1)) := by
+          have hrel : (flattenSegs (segPref ++ [(0, B)])).Perm (0 :: (flattenSegs ss₀).map (· + 1)) := by
             rw [hfl_ss₀, flattenSegs_append, hB_split]
             simp only [flattenSegs, List.flatMap_singleton, flattenSeg, B₁, List.flatten_append,
               List.flatten_singleton, List.append_assoc, List.cons_append]
@@ -3909,7 +3909,7 @@ lemma SegsSet_succ_decomp (n k : ℕ) :
             simp only [htk, Nat.sub_self, List.getElem_singleton]
           rw [hgetD_p]
           congr 1
-          · exact shiftSegs_unshiftSegs init (fun x hx => by have := hinit_fl_ge2 x hx; omega)
+          · exact shiftSegs_unshiftSegs segPref (fun x hx => by have := hinit_fl_ge2 x hx; omega)
           · congr 1; congr 1
             have htk : B₁.take p = B.take p := by
               simp only [B₁, List.append_assoc]
@@ -5346,14 +5346,14 @@ lemma CTree.max_label_is_last_leaf {n : ℕ} {t : CTree} (ht : t.isCallan n) :
   rwa [this] at hlast
 
 lemma CTree.par_eq_one_iff {n : ℕ} {t : CTree} (ht : t.isCallan (n + 1)) :
-    t.par = 1 ↔ ∃ init, t = .node 0 (init ++ [.node (n + 1) []]) := by
+    t.par = 1 ↔ ∃ segPref, t = .node 0 (segPref ++ [.node (n + 1) []]) := by
   cases t with
   | node v cs =>
     have hv : v = 0 := ht.1; subst hv
     have hne : cs ≠ [] := by
       intro hnil; subst hnil; have := ht.2.1.length_eq; simp [CTree.labels_node] at this
     have hsplit := List.dropLast_append_getLast hne
-    set init := cs.dropLast
+    set segPref := cs.dropLast
     set cLast := cs.getLast hne
     constructor
     · intro hpar
@@ -5367,9 +5367,9 @@ lemma CTree.par_eq_one_iff {n : ℕ} {t : CTree} (ht : t.isCallan (n + 1)) :
           subst hemp
           rw [hcLast] at hsplit
           have hlast := CTree.max_label_is_last_leaf ht
-          have hlv : (CTree.node 0 (init ++ [CTree.node w []])).leaves =
-              init.flatMap CTree.leaves ++ [w] := by
-            cases init with
+          have hlv : (CTree.node 0 (segPref ++ [CTree.node w []])).leaves =
+              segPref.flatMap CTree.leaves ++ [w] := by
+            cases segPref with
             | nil => simp [CTree.leaves_node_cons, CTree.leaves_node_nil]
             | cons a r =>
               rw [List.cons_append, CTree.leaves_node_cons, List.flatMap_cons, List.flatMap_append,
@@ -5378,12 +5378,12 @@ lemma CTree.par_eq_one_iff {n : ℕ} {t : CTree} (ht : t.isCallan (n + 1)) :
           simp only [List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _), List.getLast?_singleton,
             Option.some.injEq] at hlast
           rw [hlast] at hsplit
-          exact ⟨init, by rw [← hsplit]⟩
+          exact ⟨segPref, by rw [← hsplit]⟩
       · exfalso
         have hinc := (CTree.isIncreasing_node 0 cs).1 ht.2.2.1 cLast (List.getLast_mem hne)
         have hm := cLast.rmParent_mem_labels
         rcases CTree.isIncreasing_val_lt cLast hinc.2 cLast.rmParent hm with h | h <;> omega
-    · rintro ⟨init', heq⟩
+    · rintro ⟨segPref', heq⟩
       rw [heq, CTree.par, CTree.rmParent_node_append]
       simp [CTree.children]
 
@@ -6192,15 +6192,15 @@ lemma thetaN_props (n : ℕ) :
     simp only [thetaN]
     by_cases hpar : (CTree.node 0 cs).par = 1
     · rw [if_pos hpar]
-      obtain ⟨init, heq⟩ := (CTree.par_eq_one_iff ht).1 hpar
-      have hcs : cs = init ++ [CTree.node (n + 1) []] := by cases heq; rfl
+      obtain ⟨segPref, heq⟩ := (CTree.par_eq_one_iff ht).1 hpar
+      have hcs : cs = segPref ++ [CTree.node (n + 1) []] := by cases heq; rfl
       subst hcs
-      have hdl : (CTree.node 0 (init ++ [CTree.node (n + 1) []])).children.dropLast = init := by
+      have hdl : (CTree.node 0 (segPref ++ [CTree.node (n + 1) []])).children.dropLast = segPref := by
         simp [CTree.children]
       rw [hdl]
       have hinit_c := CTree.dropLast_isCallan_of_par_one ht
       refine ⟨CTree.growLeaf_isCallan hinit_c, ?_, fun _ => ?_⟩
-      · exact (CTree.growLeaf_deg (CTree.node 0 init)).trans (by simp [CTree.children])
+      · exact (CTree.growLeaf_deg (CTree.node 0 segPref)).trans (by simp [CTree.children])
       · rw [CTree.growLeaf_f]; simp [CTree.g, hpar]
     · rw [if_neg hpar]
       obtain ⟨left, sub, right, rfl⟩ := CTree.exists_one_child ht
@@ -7649,17 +7649,17 @@ lemma Psi_main (n : ℕ) :
           intro hnil; subst hnil
           have := hT.2.1.length_eq; simp [CTree.labels_node] at this
         have hsp := List.dropLast_append_getLast hcs_ne
-        set init := cs.dropLast
+        set segPref := cs.dropLast
         set V' := cs.getLast hcs_ne
-        set U' := CTree.node 0 init
-        have hT_eq : CTree.node 0 cs = CTree.node 0 (init ++ [V']) := by rw [hsp]
+        set U' := CTree.node 0 segPref
+        have hT_eq : CTree.node 0 cs = CTree.node 0 (segPref ++ [V']) := by rw [hsp]
         rw [hT_eq] at hT ⊢
         have hT_nd := CTree.nodup_labels_of_isCallan hT
         rw [CTree.labels_node, List.nodup_cons, List.flatMap_append, List.flatMap_singleton, List.nodup_append] at hT_nd
-        set sR : Finset ℕ := (init.flatMap CTree.labels).toFinset
+        set sR : Finset ℕ := (segPref.flatMap CTree.labels).toFinset
         have hn_in_V' : n + 1 ∈ V'.labels := by
           have hlast := CTree.max_label_is_last_leaf hT
-          have hlv : (CTree.node 0 (init ++ [V'])).leaves = (if init = [] then [] else U'.leaves) ++ V'.leaves :=
+          have hlv : (CTree.node 0 (segPref ++ [V'])).leaves = (if segPref = [] then [] else U'.leaves) ++ V'.leaves :=
             CTree.leaves_join U' V'
           rw [hlv, List.getLast?_append_of_ne_nil _ V'.leaves_nonempty] at hlast
           have hm : n + 1 ∈ V'.leaves := List.mem_of_getLast? hlast
@@ -7675,19 +7675,19 @@ lemma Psi_main (n : ℕ) :
           hT_nd.2.2.2 (n + 1) (List.mem_toFinset.1 h) (n + 1) hn_in_V' rfl
         have hsR_lt : ∀ x ∈ sR, 0 < x ∧ x < n + 1 := by
           intro x hx
-          have hxT : x ∈ (CTree.node 0 (init ++ [V'])).labels := by
+          have hxT : x ∈ (CTree.node 0 (segPref ++ [V'])).labels := by
             rw [CTree.labels_node, List.flatMap_append, List.flatMap_singleton]; exact List.mem_cons_of_mem _ (List.mem_append_left _ (List.mem_toFinset.1 hx))
           have hle : x ≤ n + 1 := by have := List.mem_range.1 (hT.2.1.mem_iff.1 hxT); omega
           exact ⟨Nat.pos_of_ne_zero (fun h => h0_not_sR (h ▸ hx)),
                  lt_of_le_of_ne hle (fun h => hn_not_sR (h ▸ hx))⟩
         have hsL_lt : ∀ x ∈ sL, 0 < x ∧ x < n + 1 := by
           intro x hx
-          have hxT : x ∈ (CTree.node 0 (init ++ [V'])).labels := by
+          have hxT : x ∈ (CTree.node 0 (segPref ++ [V'])).labels := by
             rw [CTree.labels_node, List.flatMap_append, List.flatMap_singleton]; exact List.mem_cons_of_mem _ (List.mem_append_right _ (List.mem_toFinset.1 (Finset.mem_of_mem_erase hx)))
           have hle : x ≤ n + 1 := by have := List.mem_range.1 (hT.2.1.mem_iff.1 hxT); omega
           exact ⟨Nat.pos_of_ne_zero (fun h => h0_not_sL (h ▸ hx)),
                  lt_of_le_of_ne hle (Finset.ne_of_mem_erase hx)⟩
-        have hmR_eq : sR.card = (init.flatMap CTree.labels).length := List.toFinset_card_of_nodup hT_nd.2.1
+        have hmR_eq : sR.card = (segPref.flatMap CTree.labels).length := List.toFinset_card_of_nodup hT_nd.2.1
         have hmL_eq : sL.card + 1 = V'.labels.length := by
           rw [Finset.card_erase_of_mem (List.mem_toFinset.2 hn_in_V'), List.toFinset_card_of_nodup hT_nd.2.2.1]
           have : 1 ≤ V'.labels.length := List.length_pos_iff.2 (List.ne_nil_of_mem hn_in_V')
@@ -7723,11 +7723,11 @@ lemma Psi_main (n : ℕ) :
         have hgV_mono : ∀ x ∈ V'.labels, ∀ y ∈ V'.labels, x < y → gV x < gV y := by
           intro x hx y hy hxy
           have hxle : x ≤ n + 1 := by
-            have hxT : x ∈ (CTree.node 0 (init ++ [V'])).labels := by
+            have hxT : x ∈ (CTree.node 0 (segPref ++ [V'])).labels := by
               rw [CTree.labels_node, List.flatMap_append, List.flatMap_singleton]; exact List.mem_cons_of_mem _ (List.mem_append_right _ hx)
             have := List.mem_range.1 (hT.2.1.mem_iff.1 hxT); omega
           have hyle : y ≤ n + 1 := by
-            have hyT : y ∈ (CTree.node 0 (init ++ [V'])).labels := by
+            have hyT : y ∈ (CTree.node 0 (segPref ++ [V'])).labels := by
               rw [CTree.labels_node, List.flatMap_append, List.flatMap_singleton]; exact List.mem_cons_of_mem _ (List.mem_append_right _ hy)
             have := List.mem_range.1 (hT.2.1.mem_iff.1 hyT); omega
           simp only [gV]
@@ -7740,9 +7740,9 @@ lemma Psi_main (n : ℕ) :
         have hU'_inc : U'.isIncreasing := by
           rw [CTree.isIncreasing_node]
           intro c hc
-          exact (CTree.isIncreasing_node 0 (init ++ [V'])).1 hT.2.2.1 c (List.mem_append_left _ hc)
+          exact (CTree.isIncreasing_node 0 (segPref ++ [V'])).1 hT.2.2.1 c (List.mem_append_left _ hc)
         have hV'_inc : V'.isIncreasing :=
-          ((CTree.isIncreasing_node 0 (init ++ [V'])).1 hT.2.2.1 V' (by simp)).2
+          ((CTree.isIncreasing_node 0 (segPref ++ [V'])).1 hT.2.2.1 V' (by simp)).2
         have hU_c : U.isCallan mR := by
           refine ⟨by rw [CTree.mapLabels_val]; rfl, ?_, CTree.mapLabels_isIncreasing_on hU'_inc hgU_mono, ?_⟩
           · rw [list_perm_range_iff, CTree.mapLabels_labels]
@@ -7793,7 +7793,7 @@ lemma Psi_main (n : ℕ) :
                 intro hvn
                 have hsub : ∀ x ∈ V'.labels, x = n + 1 := by
                   intro x hx
-                  have hxT : x ∈ (CTree.node 0 (init ++ [V'])).labels := by
+                  have hxT : x ∈ (CTree.node 0 (segPref ++ [V'])).labels := by
                     rw [CTree.labels_node, List.flatMap_append, List.flatMap_singleton]
                     exact List.mem_cons_of_mem _ (List.mem_append_right _ hx)
                   have hle : x ≤ n + 1 := by have := List.mem_range.1 (hT.2.1.mem_iff.1 hxT); omega
@@ -7869,7 +7869,7 @@ lemma Psi_main (n : ℕ) :
           · intro r hr
             have hr_sR : r ∈ sR := hR_fin ▸ List.mem_toFinset.2 hr
             -- r is a label of U', so r <= max(sR) = rightmost leaf of U' < leftmost leaf of V' = fPermAux L (n + 1)
-            have hinit_ne : init ≠ [] := by
+            have hinit_ne : segPref ≠ [] := by
               intro hnil; simp only [sR, hnil, List.flatMap_nil, List.toFinset_nil, Finset.notMem_empty] at hr_sR
             have hU_last : U.leaves.getLast? = some mR := CTree.max_label_is_last_leaf hU_c
             have hmR_pos : 1 ≤ mR := Finset.card_pos.2 ⟨r, hr_sR⟩
@@ -7942,7 +7942,7 @@ lemma Psi_main (n : ℕ) :
                 rw [hmapL, hfd] at hord
                 simpa [fL'] using hord.symm
             omega
-        -- Finally show Psi (L ++ [0] ++ R) = node 0 (init ++ [V'])
+        -- Finally show Psi (L ++ [0] ++ R) = node 0 (segPref ++ [V'])
         refine ⟨L ++ [0] ++ R, ⟨hP_perm, hP_av⟩, ?_⟩
         rw [Psi_split_zero h0_not_L]; dsimp only
         have hL_len : L.length = mL := by simp [L, hLbar_in.1.length_eq]
